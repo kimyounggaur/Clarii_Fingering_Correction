@@ -12,7 +12,7 @@ python -m http.server 4173
 
 ## 배포
 
-`main` 브랜치에 commit & push하면 연결된 Vercel 프로젝트 `sax-fingering-coach`에 자동 배포됩니다.
+`main` 브랜치에 commit & push하면 연결된 Vercel 프로젝트 `clarii-fingering-correction`에 자동 배포됩니다.
 
 ## 구현 범위
 
