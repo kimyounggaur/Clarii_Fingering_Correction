@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="클라리미니와 클라리미니 PRO C20의 앞면 7손가락 운지를 웹캠으로 교정하는 정적 웹앱"
+    />
+    <title>클라리 운지 코치</title>
+    <link
+      rel="icon"
+      href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="12" y="3" width="8" height="26" rx="4" fill="%23111827"/><circle cx="16" cy="10" r="2.4" fill="%23ff8a00"/><circle cx="16" cy="16" r="2.4" fill="%232e5aac"/><circle cx="16" cy="22" r="2.4" fill="%2319b47d"/></svg>'
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>클라리 운지 코치</h1>
+          <p>웹캠으로 7손가락 운지를 비교하고 바로 고칩니다.</p>
+        </div>
+      </div>
+
+      <div class="top-controls" aria-label="연습 설정">
+        <div class="segmented" role="group" aria-label="악기 선택">
+          <button class="is-active" type="button" data-instrument="clariiMini">클라리미니</button>
+          <button type="button" data-instrument="proC20">PRO C20</button>
+        </div>
+        <label class="select-wrap" id="modeWrap">
+          <span>모드</span>
+          <select id="modeSelect" aria-label="PRO C20 운지 모드"></select>
+        </label>
+        <button class="tool-button" id="swapHandsButton" type="button" title="좌우 손 라벨이 반대로 보일 때 사용">
+          좌우 라벨 바꾸기
+        </button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="camera-panel" aria-label="웹캠 손 인식">
+        <div class="panel-head">
+          <div>
+            <h2>웹캠</h2>
+            <p id="cameraStatus">카메라를 시작하면 손 랜드마크와 현재 손가락 상태가 표시됩니다.</p>
+          </div>
+          <div class="camera-actions">
+            <button class="primary-button" id="startCameraButton" type="button">카메라 시작</button>
+            <button class="tool-button" id="calibrationButton" type="button">캘리브레이션</button>
+          </div>
+        </div>
+
+        <div class="camera-stage" id="cameraStage">
+          <video id="webcam" playsinline muted></video>
+          <canvas id="overlayCanvas"></canvas>
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <strong>연습 모드 자세</strong>
+            <span>양손을 카메라 쪽으로 들고, 왼손은 화면 왼쪽, 오른손은 화면 오른쪽에 둡니다.</span>
+          </div>
+        </div>
+
+        <div class="finger-strip" id="fingerStrip" aria-label="실시간 손가락 상태"></div>
+      </section>
+
+      <section class="coach-panel" aria-label="운지 교정">
+        <div class="note-summary">
+          <div>
+            <span class="eyebrow" id="instrumentLabel">클라리미니</span>
+            <h2 id="noteTitle">도 C3</h2>
+            <p id="noteHint">일곱 키를 전부 누릅니다.</p>
+          </div>
+          <label class="toggle-line">
+            <input id="advancedToggle" type="checkbox" />
+            <span>교차운지 반음</span>
+          </label>
+        </div>
+
+        <div id="diagramHost" class="diagram-host" aria-label="표준 운지 도식"></div>
+
+        <div class="feedback-band" id="feedbackBand">
+          <span class="feedback-state" id="feedbackState">대기</span>
+          <strong id="feedbackText">캘리브레이션 후 손을 화면에 보여주세요.</strong>
+          <div class="hold-meter" aria-label="정답 유지 진행도">
+            <span id="holdMeter"></span>
+          </div>
+        </div>
+
+        <div class="precision-grid" id="precisionPanel" aria-label="손가락별 정밀 피드백"></div>
+
+        <div class="note-ribbon" id="noteRibbon" aria-label="음 선택"></div>
+        <div class="action-row">
+          <button class="tool-button" id="prevNoteButton" type="button">이전 음</button>
+          <button class="primary-button" id="nextNoteButton" type="button">다음 음</button>
+        </div>
+      </section>
+
+      <section class="reference-panel" aria-label="원본 운지표">
+        <div class="panel-head">
+          <div>
+            <h2>원본 운지표</h2>
+            <p id="sourceCaption">02 Source의 클라리미니 운지표를 기준으로 대조합니다.</p>
+          </div>
+          <a id="sourcePdfLink" class="tool-button link-button" target="_blank" rel="noreferrer">PDF 열기</a>
+        </div>
+        <div class="chart-preview">
+          <img id="sourceChartImage" alt="원본 운지표 미리보기" />
+        </div>
+      </section>
+
+      <section class="limits-panel" aria-label="인식 한계">
+        <h2>판정 범위</h2>
+        <ul>
+          <li>기준층 한 옥타브의 앞면 7손가락만 자동 판정합니다.</li>
+          <li>옥타브 키와 측면 반음 키는 정면 웹캠에서 가려져 자동 채점하지 않습니다.</li>
+          <li>PRO C20은 주음 키 7개 기준으로 채점하고, 측면 키 정보는 원본 차트로 확인합니다.</li>
+        </ul>
+      </section>
+    </main>
+
+    <dialog id="calibrationDialog" class="calibration-dialog">
+      <form method="dialog">
+        <div class="dialog-head">
+          <div>
+            <h2>캘리브레이션</h2>
+            <p>두 자세를 각각 2초씩 모아 손가락별 임계값을 맞춥니다.</p>
+          </div>
+          <button class="icon-button" value="cancel" aria-label="닫기" type="submit">×</button>
+        </div>
+        <div class="calibration-steps">
+          <div class="cal-step" id="downStep">
+            <span>1</span>
+            <strong>전부 내림</strong>
+            <p>도 운지처럼 7손가락을 모두 내려 누른 모양을 만듭니다.</p>
+            <button class="primary-button" id="collectDownButton" type="button">내림 수집</button>
+          </div>
+          <div class="cal-step" id="upStep">
+            <span>2</span>
+            <strong>전부 들기</strong>
+            <p>7손가락을 모두 들어 뗀 모양을 만듭니다.</p>
+            <button class="primary-button" id="collectUpButton" type="button">들기 수집</button>
+          </div>
+        </div>
+        <p class="calibration-status" id="calibrationStatus">카메라 시작 후 캘리브레이션을 진행하세요.</p>
+        <div class="dialog-actions">
+          <button class="tool-button" id="resetCalibrationButton" type="button">저장값 초기화</button>
+          <button class="primary-button" value="ok" type="submit">완료</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
